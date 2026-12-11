@@ -13,28 +13,33 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter pub get
       - run: flutter create . --platforms=windows
+      - run: flutter pub get
       - run: flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
           name: melowave-windows
           path: build/windows/x64/runner/Release/
 
-  macos:
+  macos-ios:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - run: flutter create . --platforms=macos,ios
       - run: flutter pub get
-      - run: flutter create . --platforms=macos
       - run: flutter build macos --release
+      - run: flutter build ios --release --no-codesign
       - uses: actions/upload-artifact@v4
         with:
           name: melowave-macos
           path: build/macos/Build/Products/Release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: melowave-ios-no-codesign
+          path: build/ios/iphoneos/
 
   android:
     runs-on: ubuntu-latest
@@ -43,8 +48,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter pub get
       - run: flutter create . --platforms=android
+      - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
