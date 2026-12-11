@@ -7,21 +7,31 @@ on:
 
 jobs:
   windows:
+    name: Build Windows x64
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create . --platforms=windows
-      - run: flutter pub get
-      - run: flutter build windows --release
+      - name: Generate Windows platform files
+        run: flutter create . --platforms=windows
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Build release
+        run: flutter build windows --release
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "MeloWave-Windows-x64.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: melowave-windows
-          path: build/windows/x64/runner/Release/
+          name: MeloWave-Windows-x64
+          path: MeloWave-Windows-x64.zip
+          if-no-files-found: error
 
   macos-ios:
+    name: Build macOS and iOS
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +52,7 @@ jobs:
           path: build/ios/iphoneos/
 
   android:
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
